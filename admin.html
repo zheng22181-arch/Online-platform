@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>活動與公告系統 - 管理者後台</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #16a085;
+            --secondary-color: #f5f6fa;
+            --border-color: #dcdde1;
+            --danger-color: #e74c3c;
+            --notice-color: #d35400; /* 公告專用橘色 */
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; margin: 0; padding: 20px; background-color: #edf2f7; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header { background-color: var(--primary-color); color: white; padding: 15px 25px; border-radius: 8px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { margin: 0; font-size: 24px; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; border: 1px solid var(--border-color); }
+        h2 { margin-top: 0; color: #2c3e50; border-bottom: 2px solid var(--accent-color); padding-bottom: 8px; }
+        h2.notice-title-color { border-bottom: 2px solid var(--notice-color); }
+        h3 { color: #34495e; margin-top: 20px; border-bottom: 1px dashed var(--border-color); padding-bottom: 5px; }
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .date-range-group { display: flex; gap: 15px; }
+        .date-range-group > div { flex: 1; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        button { background-color: var(--accent-color); color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #117a65; }
+        button.btn-notice { background-color: var(--notice-color); }
+        button.btn-notice:hover { background-color: #a04000; }
+        button.btn-secondary { background-color: #3498db; }
+        button.btn-danger { background-color: var(--danger-color); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid var(--border-color); padding: 12px; text-align: left; vertical-align: top; }
+        th { background-color: var(--secondary-color); }
+        .field-builder-box { background-color: #f9f9f9; padding: 15px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 10px; }
+        .badge { background-color: #e67e22; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-left: 5px; }
+        .badge-important { background-color: var(--danger-color); }
+        .hidden { display: none; }
+        .loading-text { text-align: center; padding: 20px; font-style: italic; color: #666; }
+        .checkbox-label-inline { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal; margin-top: 5px; }
+        .checkbox-label-inline input { width: 20px; height: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🛠️ 活動與公告系統 - 管理者後台</h1>
+    </header>
+
+    <div class="card">
+        <h2 id="admin-form-title">基本活動設定</h2>
+        <form id="event-form" onsubmit="saveEvent(event)">
+            <input type="hidden" id="event-id">
+            <div class="form-group">
+                <label for="event-name">活動名稱</label>
+                <input type="text" id="event-name" placeholder="例如：夏季學界禪七">
+            </div>
+            <div class="form-group date-range-group">
+                <div>
+                    <label for="event-start-date">開始日期</label>
+                    <input type="date" id="event-start-date" onchange="syncEndDate()">
+                </div>
+                <div>
+                    <label for="event-end-date">結束日期</label>
+                    <input type="date" id="event-end-date">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="event-description">活動說明 / 注意事項</label>
+                <textarea id="event-description" rows="5" placeholder="請輸入活動的詳細內容..."></textarea>
+            </div>
+            <h3>🛠️ 自訂報名表單欄位</h3>
+            <div id="custom-fields-builder"></div>
+            <button type="button" class="btn-secondary" onclick="addCustomFieldRow()" style="margin-top:10px; font-size:14px; padding:5px 12px; background:#7f8c8d;">+ 新增自訂欄位</button>
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+            <button type="submit" id="event-submit-btn">發布活動至雲端</button>
+            <button type="button" id="cancel-edit-btn" class="hidden" onclick="resetEventForm()" style="background:#7f8c8d;">取消修改</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>現有活動管理</h2>
+        <div id="loading-table" class="loading-text">🔄 正在載入雲端活動總表...</div>
+        <div style="overflow-x: auto;">
+            <table id="event-table-main" class="hidden">
+                <thead>
+                    <tr><th>活動日期</th><th>活動資訊</th><th>自訂欄位</th><th>操作</th></tr>
+                </thead>
+                <tbody id="event-list-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="border-top: 4px solid var(--notice-color);">
+        <h2 id="notice-form-title" class="notice-title-color">📢 發布最新公告事項</h2>
+        <form id="notice-form" onsubmit="saveNotice(event)">
+            <input type="hidden" id="notice-id">
+            <div class="form-group date-range-group">
+                <div>
+                    <label for="notice-date">公告顯示日期</label>
+                    <input type="date" id="notice-date" required>
+                </div>
+                <div style="align-self: center; padding-top: 25px;">
+                    <label class="checkbox-label-inline">
+                        <input type="checkbox" id="notice-important"> <strong>標記為「重要公告」（會顯示紅標籤）</strong>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="notice-content">公告內容文字</label>
+                <textarea id="notice-content" rows="3" required placeholder="請輸入欲公告給信眾大德的消息內容..."></textarea>
+            </div>
+            <button type="submit" id="notice-submit-btn" class="btn-notice">發布公告至雲端</button>
+            <button type="button" id="cancel-notice-edit-btn" class="hidden" onclick="resetNoticeForm()" style="background:#7f8c8d;">取消修改</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="notice-title-color">📋 現有公告事項管理</h2>
+        <div id="loading-notice-table" class="loading-text">🔄 正在載入雲端公告總表...</div>
+        <div style="overflow-x: auto;">
+            <table id="notice-table-main" class="hidden">
+                <thead>
+                    <tr>
+                        <th style="width: 150px;">公告日期</th>
+                        <th>公告內容</th>
+                        <th style="width: 150px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="notice-list-table"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ADMIN_PASSWORD = "123456"; 
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbytO45qztR5g-CR8KPmxZ3M7sF9vm2VshdOLYpL0NnsHasioOwNCZqNJ0bzj6dUeWYm/exec";
+
+    let events = [];
+    let notices = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (sessionStorage.getItem('admin_authenticated') !== 'true') {
+            const userInput = prompt("🔒 請輸入管理員密碼：");
+            if (userInput !== ADMIN_PASSWORD) {
+                alert("❌ 密碼錯誤！"); window.location.href = "index.html";
+            } else {
+                sessionStorage.setItem('admin_authenticated', 'true');
+                initPage();
+            }
+        } else { initPage(); }
+    });
+
+    function initPage() {
+        // 設定公告預設日期為今天
+        document.getElementById('notice-date').value = new Date().toISOString().split('T')[0];
+        fetchEventsFromServer();
+        fetchNoticesFromServer();
+    }
+
+    // ==========================================
+    // 📢 核心新增：公告管理的前端邏輯
+    // ==========================================
+    function fetchNoticesFromServer() {
+        document.getElementById('loading-notice-table').classList.remove('hidden');
+        document.getElementById('notice-table-main').classList.add('hidden');
+        
+        fetch(`${GAS_WEB_APP_URL}?type=notices`)
+        .then(res => res.json())
+        .then(data => {
+            notices = Array.isArray(data) ? data : [];
+            document.getElementById('loading-notice-table').classList.add('hidden');
+            document.getElementById('notice-table-main').classList.remove('hidden');
+            renderNoticeTable();
+        });
+    }
+
+    function renderNoticeTable() {
+        const tbody = document.getElementById('notice-list-table');
+        tbody.innerHTML = '';
+        // 讓最新的公告排在最前面
+        const sortedNotices = [...notices].sort((a,b) => new Date(b.date) - new Date(a.date));
+        
+        sortedNotices.forEach(notice => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><code>${notice.date}</code></td>
+                <td>
+                    ${notice.important ? '<span class="badge badge-important">重要</span>' : ''}
+                    <span>${notice.content}</span>
+                </td>
+                <td>
+                    <button onclick="editNotice('${notice.id}')" style="padding:5px 10px;">修改</button>
+                    <button onclick="deleteNotice('${notice.id}')" class="btn-danger" style="padding:5px 10px;">刪除</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function saveNotice(e) {
+        e.preventDefault();
+        const submitBtn = document.getElementById('notice-submit-btn');
+        submitBtn.disabled = true; submitBtn.innerText = "發布中...";
+
+        const id = document.getElementById('notice-id').value || 'not_' + Date.now();
+        const date = document.getElementById('notice-date').value;
+        const important = document.getElementById('notice-important').checked;
+        const content = document.getElementById('notice-content').value;
+
+        const payload = {
+            action: "saveNotice",
+            noticeData: { id, date, important, content }
+        };
+
+        fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify(payload) })
+        .then(res => res.json())
+        .then(() => {
+            alert('🟢 公告已成功同步至雲端！');
+            resetNoticeForm(); fetchNoticesFromServer();
+        })
+        .finally(() => { submitBtn.disabled = false; submitBtn.innerText = "發布公告至雲端"; });
+    }
+
+    function editNotice(id) {
+        const notice = notices.find(n => n.id === id);
+        if (!notice) return;
+        document.getElementById('notice-id').value = notice.id;
+        document.getElementById('notice-date').value = notice.date;
+        document.getElementById('notice-important').checked = notice.important;
+        document.getElementById('notice-content').value = notice.content;
+        
+        document.getElementById('notice-form-title').innerText = '📝 修改公告事項';
+        document.getElementById('cancel-notice-edit-btn').classList.remove('hidden');
+        window.scrollTo({ top: document.getElementById('notice-form-title').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function deleteNotice(id) {
+        if (confirm('確定要從雲端刪除這條公告嗎？')) {
+            fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "deleteNotice", id: id }) })
+            .then(() => { alert('公告已刪除！'); fetchNoticesFromServer(); });
+        }
+    }
+
+    function resetNoticeForm() {
+        document.getElementById('notice-id').value = '';
+        document.getElementById('notice-form').reset();
+        document.getElementById('notice-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('notice-form-title').innerText = '📢 發布最新公告事項';
+        document.getElementById('cancel-notice-edit-btn').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 📋 以下為原本的活動管理邏輯，完全不變
+    // ==========================================
+    function fetchEventsFromServer() {
+        document.getElementById('loading-table').classList.remove('hidden');
+        document.getElementById('event-table-main').classList.add('hidden');
+        fetch(GAS_WEB_APP_URL).then(res => res.json()).then(data => {
+            events = Array.isArray(data) ? data : [];
+            document.getElementById('loading-table').classList.add('hidden');
+            document.getElementById('event-table-main').classList.remove('hidden');
+            renderEventTable();
+        });
+    }
+    function syncEndDate() { const start = document.getElementById('event-start-date').value; const endInput = document.getElementById('event-end-date'); if (start && !endInput.value) endInput.value = start; }
+    function addCustomFieldRow(label = '', type = 'text', options = '', required = true) {
+        const container = document.getElementById('custom-fields-builder'); const rowId = 'field_row_' + Date.now() + Math.random().toString(36).substr(2, 5); const div = document.createElement('div'); div.className = 'form-row field-builder-box'; div.id = rowId;
+        const needOptions = (type === 'select' || type === 'radio' || type === 'checkbox') ? '' : 'style="display:none;"';
+        div.innerHTML = `<div style="flex: 2;"><label style="font-size:12px; color:#666;">欄位名稱</label><input type="text" class="field-label" value="${label}" placeholder="例如：衣服尺寸" required></div><div style="flex: 1.5;"><label style="font-size:12px; color:#666;">格式</label><select class="field-type" onchange="toggleOptionsInput('${rowId}', this.value)"><option value="text" ${type==='text'?'selected':''}>單行文字</option><option value="textarea" ${type==='textarea'?'selected':''}>多行文字</option><option value="number" ${type==='number'?'selected':''}>數字</option><option value="date" ${type==='date'?'selected':''}>日期</option><option value="select" ${type==='select'?'selected':''}>下拉選單</option><option value="radio" ${type==='radio'?'selected':''}>選擇題 (單選)</option><option value="checkbox" ${type==='checkbox'?'selected':''}>核取方塊 (多選)</option></select></div><div class="options-input-wrapper" style="flex: 2; ${needOptions}"><label style="font-size:12px; color:#666;">選項 (用英文逗號隔開)</label><input type="text" class="field-options" value="${options}" placeholder="小號,中號,大號"></div><div style="display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; min-width:50px;"><label style="font-size:12px; color:#666; font-weight:normal;">必填</label><input type="checkbox" class="field-required" ${required ? 'checked' : ''}></div><div style="flex: 0.5; align-self: flex-end; margin-bottom: 5px;"><button type="button" class="btn-danger" onclick="document.getElementById('${rowId}').remove()" style="padding: 8px 12px;">刪除</button></div>`;
+        container.appendChild(div);
+    }
+    function toggleOptionsInput(rowId, value) { const needOpts = (value === 'select' || value === 'radio' || value === 'checkbox'); document.getElementById(rowId).querySelector('.options-input-wrapper').style.display = needOpts ? 'block' : 'none'; }
+    function renderEventTable() {
+        const tbody = document.getElementById('event-list-table'); tbody.innerHTML = '';
+        events.forEach(event => {
+            const fieldCount = event.customFields ? event.customFields.length : 0; const tr = document.createElement('tr');
+            tr.innerHTML = `<td><code>${event.startDate} ~ ${event.endDate}</code></td><td><strong>${event.name}</strong><br><small style="color:#666;">${event.description || ''}</small></td><td><span class="badge" style="background:#34495e;">固定 × 3</span> ${fieldCount > 0 ? `<span class="badge">自訂 × ${fieldCount}</span>` : ''}</td><td><button onclick="editEvent('${event.id}')" style="padding:5px 10px;">修改</button> <button onclick="copyEvent('${event.id}')" class="btn-secondary" style="padding:5px 10px;">複製</button> <button onclick="deleteEvent('${event.id}')" class="btn-danger" style="padding:5px 10px;">刪除</button></td>`;
+            tbody.appendChild(tr);
+        });
+    }
+    function saveEvent(e) {
+        e.preventDefault(); const submitBtn = document.getElementById('event-submit-btn'); submitBtn.disabled = true; submitBtn.innerText = "發布中...";
+        const id = document.getElementById('event-id').value || Math.floor(100000 + Math.random() * 900000).toString(); const name = document.getElementById('event-name').value; const startDate = document.getElementById('event-start-date').value; const endDate = document.getElementById('event-end-date').value; const description = document.getElementById('event-description').value;
+        const customFields = []; document.querySelectorAll('#custom-fields-builder .field-builder-box').forEach(row => { customFields.push({ label: row.querySelector('.field-label').value, type: row.querySelector('.field-type').value, options: row.querySelector('.field-options').value, required: row.querySelector('.field-required').checked }); });
+        fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "saveEvent", eventData: { id, name, startDate, endDate, description, customFields } }) }).then(res => res.json()).then(() => { alert('🟢 活動欄位已成功同步至雲端！'); resetEventForm(); fetchEventsFromServer(); }).finally(() => { submitBtn.disabled = false; submitBtn.innerText = "發布活動至雲端"; });
+    }
+    function editEvent(id) {
+        const event = events.find(evt => evt.id === id); if (!event) return; document.getElementById('event-id').value = event.id; document.getElementById('event-name').value = event.name; document.getElementById('event-start-date').value = event.startDate; document.getElementById('event-end-date').value = event.endDate; document.getElementById('event-description').value = event.description; document.getElementById('custom-fields-builder').innerHTML = '';
+        if (event.customFields) { event.customFields.forEach(f => addCustomFieldRow(f.label, f.type, f.options, f.required !== false)); }
+        document.getElementById('admin-form-title').innerText = '📝 修改開放活動與欄位'; document.getElementById('cancel-edit-btn').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function copyEvent(id) {
+        const event = events.find(evt => evt.id === id); if (!event) return; document.getElementById('event-id').value = ''; document.getElementById('event-name').value = event.name + ' (複製)'; document.getElementById('event-start-date').value = ''; document.getElementById('event-end-date').value = ''; document.getElementById('event-description').value = event.description; document.getElementById('custom-fields-builder').innerHTML = '';
+        if (event.customFields) { event.customFields.forEach(f => addCustomFieldRow(f.label, f.type, f.options, f.required !== false)); }
+        document.getElementById('admin-form-title').innerText = '✨ 複製並建立新活動'; window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function deleteEvent(id) { if (confirm('確定要從雲端刪除此活動嗎？')) { fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "deleteEvent", id: id }) }).then(() => { alert('已從雲端刪除！'); fetchEventsFromServer(); }); } }
+    function resetEventForm() { document.getElementById('event-id').value = ''; document.getElementById('event-form').reset(); document.getElementById('custom-fields-builder').innerHTML = ''; document.getElementById('admin-form-title').innerText = '基本活動設定'; document.getElementById('cancel-edit-btn').classList.add('hidden'); } </script> </body> </html>
+
+

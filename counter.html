@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《藥師經》誦經登記表</title>
+   
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+    <meta name="apple-mobile-web-app-title" content="藥師經登記表">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+ 
+    <style>
+        /* 🎨 莫蘭迪粉紅與粉紫調色盤 */
+        :root {
+            --primary-color: #8e7f93;      /* 主色：莫蘭迪深粉紫（標題、送出鈕） */
+            --bg-page: #ebdcdb;            /* 整體網頁大背景：帶灰調的暗粉紅 */
+            --bg-card: #f5eae8;            /* 中間卡片背景：溫潤的莫蘭迪嫩粉紅 */
+            --bg-input: #fcf6f5;           /* 輸入框背景：極淡粉白 */
+            --secondary-color: #ebdcdb;    /* 頂部統計區背景：莫蘭迪粉紅 */
+            --accent-color: #a894a0;       /* 點綴色：霧面藕粉（加減按鈕） */
+            --text-color: #4a434b;         /* 文字：深碳紫（比純黑更溫柔） */
+            --border-color: #d9c5c4;       /* 邊框：藕粉灰 */
+            --menu-bg: #6c4f76;
+        }
+       
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0; /* 🚀 移除原本的 20px，避免頂部選單產生白邊 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 🚀 頂部導覽選單樣式（與 register.html 保持寬度一致） */
+        .nav-menu { 
+            background-color: var(--menu-bg); 
+            position: sticky; 
+            top: 0; 
+            z-index: 2000; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            width: 100%;
+        }
+        .nav-container { 
+            max-width: 700px; /* 🚀 統一最大寬度為 700px */
+            margin: 0 auto; 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 0; 
+            list-style: none; 
+        }
+        .nav-item { flex: 1; text-align: center; }
+        .nav-link { display: block; padding: 15px 10px; color: #f5eae8; text-decoration: none; font-size: 16px; font-weight: bold; transition: all 0.3s ease; cursor: pointer; }
+        .nav-link:hover { background-color: #533b5c; color: white; }
+        .nav-link.active { background-color: #fdfaf9; color: #7e4167; border-bottom: 3px solid #7e4167; padding-bottom: 12px; }
+ 
+        /* 🚀 修改：將 container 最大寬度調為 700px，並加上 padding 讓排版與活動報名頁對齊 */
+        .container {
+            max-width: 700px;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: var(--bg-card); 
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(142, 127, 147, 0.12); /* 柔和粉紫陰影 */
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+ 
+        .header-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+ 
+        h1, h2 {
+            text-align: center;
+            color: #7e4167;
+            margin-top: 0;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+ 
+        /* 📊 頂部總數統計區塊 */
+        .counter-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+ 
+        .summary-box .number {
+            font-size: 26px;
+            font-weight: bold;
+            color: #705b6b;               /* 數字：玫瑰深紫 */
+            margin-top: 5px;
+        }
+ 
+        .form-group {
+            margin-bottom: 18px;
+        }
+ 
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+ 
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-input); 
+            color: var(--text-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+ 
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: white;       
+        }
+ 
+        /* 🔢 數量加減按鈕 */
+        .number-stepper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+ 
+        .stepper-btn {
+            width: 50px;
+            height: 48px;
+            background-color: #7e4167;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+ 
+        .stepper-btn:hover {
+            background-color: #94808c;
+        }
+ 
+        .stepper-btn:active {
+            background-color: var(--primary-color);
+        }
+ 
+        .number-stepper input {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            height: 48px;
+        }
+ 
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+ 
+        /* 🟪 送出按鈕 */
+        .submit-btn {
+            width: 100%;
+            background-color: #6c4f76;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+ 
+        .submit-btn:hover {
+            background-color: #76687a;
+        }
+ 
+        .submit-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+ 
+        .history-section {
+            margin-top: 30px;
+        }
+ 
+        .history-list {
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0;
+            list-style: none;
+        }
+ 
+        .history-item {
+            padding: 14px 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+        }
+ 
+        .history-item:nth-child(odd) {
+            background-color: #fcf6f5;     
+        }
+ 
+        .history-item:nth-child(even) {
+            background-color: #f7f0ef;     
+        }
+ 
+        /* 🟢 最新動態標籤：沉穩的藕豆沙色 */
+        .new-badge {
+            background-color: #bfa1a1;
+            color: #fff;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 11px;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+ 
+        .dharma-text {
+            color: #8c828d;
+            font-size: 14px;
+            font-weight: normal;
+        }
+ 
+        .total-count-text {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 16px;
+        }
+ 
+        .loading-text {
+            text-align: center;
+            color: #8c828d;
+            font-style: italic;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+ 
+<nav class="nav-menu">
+  <ul class="nav-container">
+    <li class="nav-item"><a href="index.html" class="nav-link">精舍首頁</a></li>
+    <li class="nav-item"><a href="counter.html" class="nav-link active">誦經登記</a></li>
+    <li class="nav-item"><a href="register.html" class="nav-link">活動報名</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+    <div class="card"> <div class="header-logo">
+            <h1>《藥師經》誦經登記表</h1>
+        </div>
+       
+        <div class="counter-summary">
+            <div class="summary-box">
+                <div>今日大眾總遍數</div>
+                <div class="number" id="today-total">載入中...</div>
+            </div>
+            <div class="summary-box">
+                <div>歷史功德總累計</div>
+                <div class="number" id="grand-total">載入中...</div>
+            </div>
+        </div>
+     
+        <form id="record-form">
+            <div class="form-group">
+                <label for="username">姓名</label>
+                <input type="text" id="username" placeholder="請輸入您的姓名" required>
+            </div>
+     
+            <div class="form-group">
+                <label for="dharmaname">法名 <span style="font-size: 12px; color:#888; font-weight:normal;">(選填)</span></label>
+                <input type="text" id="dharmaname" placeholder="若無皈依則免填">
+            </div>
+          
+            <div class="form-group">
+                <label for="sutra">恭誦經典/佛號</label>
+                <select id="sutra">
+                    <option value="藥師經">《藥師經》</option>               
+                </select>
+            </div>
+     
+            <div class="form-group">
+                <label for="count">本次修持遍數</label>
+                <div class="number-stepper">
+                    <button type="button" class="stepper-btn" id="minus-btn">−</button>
+                    <input type="number" id="count" min="1" value="1" required>
+                    <button type="button" class="stepper-btn" id="plus-btn">+</button>
+                </div>
+            </div>
+     
+            <button type="submit" class="submit-btn" id="submit-btn">送出登記</button>
+        </form>
+     
+        <div class="history-section">
+            <h2>✨ 誦經功德榜 (依最新登記排序)</h2>
+            <ul class="history-list" id="history-list">
+                <li class="loading-text">功德榜連線中...</li>
+            </ul>
+        </div>
+    </div>
+</div>
+ 
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGRLnWxuvBZsZv4o_1Ov25HwfQeH1raAoag3kmj52jVdEqyTHwkk9YLsXDC5UYoJ7YRg/exec';
+ 
+    const form = document.getElementById('record-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const todayTotalEl = document.getElementById('today-total');
+    const grandTotalEl = document.getElementById('grand-total');
+    const historyList = document.getElementById('history-list');
+   
+    const countInput = document.getElementById('count');
+    const minusBtn = document.getElementById('minus-btn');
+    const plusBtn = document.getElementById('plus-btn');
+ 
+    minusBtn.addEventListener('click', function() {
+        let currentVal = parseInt(countInput.value, 10) || 1;
+        if (currentVal > 1) {
+            countInput.value = currentVal - 1;
+        }
+    });
+ 
+    plusBtn.addEventListener('click', function() {
+        let currentVal = parseInt(countInput.value, 10) || 0;
+        countInput.value = currentVal + 1;
+    });
+ 
+    function fetchSpreadsheetData() {
+        fetch(SCRIPT_URL)
+            .then(response => response.json())
+            .then(res => {
+                if(res.result === "success") {
+                    renderData(res.data);
+                } else {
+                    console.error("讀取失敗:", res.error);
+                }
+            })
+            .catch(err => {
+                console.error("網路連線錯誤:", err);
+                historyList.innerHTML = '<li class="loading-text" style="color:red;">無法連線到雲端，請重新整理網頁。</li>';
+            });
+    }
+ 
+    function renderData(data) {
+        let grandTotal = 0;
+        let todayTotal = 0;
+       
+        const userTotals = {};
+        const userDharmaNames = {};
+        const userOrder = [];
+ 
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+ 
+        historyList.innerHTML = '';
+ 
+        data.slice().reverse().forEach(rec => {
+            grandTotal += rec.count;
+           
+            if (rec.timestamp.startsWith(todayStr)) {
+                todayTotal += rec.count;
+            }
+ 
+            const name = rec.username.trim();
+            const dharma = rec.dharmaname ? rec.dharmaname.trim() : '';
+           
+            if (userTotals[name]) {
+                userTotals[name] += rec.count;
+                if(dharma) userDharmaNames[name] = dharma;
+            } else {
+                userTotals[name] = rec.count;
+                userDharmaNames[name] = dharma;
+                userOrder.push(name);
+            }
+        });
+ 
+        userOrder.forEach((name, index) => {
+            const li = document.createElement('li');
+            li.className = 'history-item';
+           
+            const badgeHtml = (index === 0) ? '<span class="new-badge">NEW</span>' : '';
+            const dharmaName = userDharmaNames[name];
+            const displayName = dharmaName ? `${escapeHtml(name)} <span class="dharma-text">(${escapeHtml(dharmaName)})</span>` : escapeHtml(name);
+ 
+            li.innerHTML = `
+                <div>
+                    ${badgeHtml}
+                    <strong>${displayName}</strong> 大德
+                </div>
+                <div class="total-count-text">
+                    累計 ${userTotals[name].toLocaleString()} 遍
+                </div>
+            `;
+            historyList.appendChild(li);
+        });
+ 
+        if(userOrder.length === 0) {
+            historyList.innerHTML = '<li class="history-item" style="justify-content: center; color: #888;">目前尚無登記紀錄，歡迎發心隨喜。</li>';
+        }
+ 
+        grandTotalEl.textContent = grandTotal.toLocaleString();
+        todayTotalEl.textContent = todayTotal.toLocaleString();
+    }
+ 
+    function escapeHtml(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+ 
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+ 
+        submitBtn.disabled = true;
+        submitBtn.textContent = '連線傳送中...';
+ 
+        const username = document.getElementById('username').value.trim();
+        const dharmaname = document.getElementById('dharmaname').value.trim();
+        const sutra = document.getElementById('sutra').value;
+        const count = parseInt(countInput.value, 10);
+ 
+        const payload = {
+            username: username,
+            dharmaname: dharmaname,
+            sutra: sutra,
+            count: count
+        };
+ 
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'cors',
+            headers: {
+                'Content-Type': 'text/plain'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(response => response.json())
+        .then(res => {
+            if(res.result === "success") {
+                alert('登記成功！功功德無量 🙏');
+                countInput.value = 1;
+                fetchSpreadsheetData();
+            } else {
+                alert('登記失敗，錯誤原因: ' + res.error);
+            }
+        })
+        .catch(err => {
+            alert('連線失敗，請檢查網路或稍後再試。');
+            console.error(err);
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '送出登記';
+        });
+    });
+ 
+    fetchSpreadsheetData();
+</script>
+ 
+</body>
+</html>
+
+

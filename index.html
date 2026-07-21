@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>普正精舍線上登記平台</title>
+	
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+    <meta name="apple-mobile-web-app-title" content="普正精舍線上登記平台">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <style>
+        :root {
+            --primary-color: #562560;
+            --accent-gold: #b38f4d;
+            --bg-color: #ebdcdb;
+            --text-color: #333;
+            --notice-bg: #fffbf2;
+            --notice-border: #f3e5c8;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; min-height: 100vh; }
+        .header-banner { background-color: var(--primary-color); color: white; text-align: center; padding: 40px 20px; border-bottom: 4px solid var(--accent-gold); }
+        .header-banner h1 { margin: 0; font-size: 28px; letter-spacing: 2px; }
+        .header-banner p { margin: 10px 0 0 0; font-size: 16px; opacity: 0.8; }
+        .main-container { max-width: 800px; margin: 40px auto; padding: 0 20px; flex: 1; }
+        .welcome-text { text-align: center; margin-bottom: 40px; font-size: 16px; color: #555; }
+        .portal-card { background: #fffbf2; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); padding: 30px; margin-bottom: 25px; text-align: center; border: 1px solid #e1e4e8; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; text-decoration: none; color: inherit; display: block; }
+        .portal-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); border-color: var(--accent-gold); }
+        .icon-box { font-size: 48px; margin-bottom: 15px; }
+        .portal-card h2 { margin: 0 0 10px 0; color: var(--primary-color); font-size: 22px; }
+        .portal-card p { margin: 0 0 20px 0; color: #666; font-size: 15px; }
+        .btn-enter { background-color: var(--accent-gold); color: white; border: none; padding: 10px 30px; font-size: 16px; border-radius: 25px; font-weight: bold; display: inline-block; transition: background 0.2s; }
+        .portal-card:hover .btn-enter { background-color: #96763b; }
+	
+        /* 公佈欄樣式 */
+        .notice-board { background-color: var(--notice-bg); border: 1px solid var(--notice-border); border-radius: 12px; padding: 25px; margin-top: 40px; box-shadow: 0 4px 10px rgba(179, 143, 77, 0.05); }
+        .notice-board h2 { margin: 0 0 15px 0; color: #7d5e2a; font-size: 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--notice-border); padding-bottom: 10px; }
+        .notice-list { list-style: none; padding: 0; margin: 0; }
+        .notice-item { display: flex; padding: 10px 0; border-bottom: 1px dashed #eee; font-size: 15px; align-items: flex-start; }
+        .notice-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .notice-date { background-color: #b38f4d; color: white; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-right: 15px; white-space: nowrap; font-family: monospace; }
+        .notice-content { color: #444; flex: 1; }
+        .notice-tag-important { background-color: #e74c3c; color: white; font-size: 11px; padding: 1px 4px; border-radius: 3px; margin-right: 5px; font-weight: bold; }
+        .loading-text { text-align: center; color: #999;}
+        footer { text-align: center; padding: 20px; font-size: 14px; color: #888; background-color: #fff; border-top: 1px solid #e1e4e8; }
+    </style>
+</head>
+<body>
+
+    <div class="header-banner">
+        <h1>普正精舍線上登記平台</h1>
+    </div>
+
+    <div class="main-container">
+
+        <div class="portal-grid">
+	    <a href="counter.html" class="portal-card">
+                <h2>《藥師經》誦經登記表</h2>
+                <div class="btn-enter">點此登記次數</div>
+            </a>
+            <a href="register.html" class="portal-card">
+                <h2>線上活動報名</h2>
+                <div class="btn-enter">點此進入報名</div>
+            </a>            
+        </div>
+
+        <div class="notice-board">
+            <h2>📢 最新公告事項</h2>
+	    <div id="notice-loading" class="loading-text"></div>
+            <ul class="notice-list id-notice-container" id="live-notice-list"></ul>
+        </div>
+    </div>
+
+<script>
+    // ==========================================
+    // ⚠️ 請填入你的 Google GAS 網頁應用程式網址
+    // ==========================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwRu50_sdeINFjmVruAEeyeJHaHrICathXj68EqxVd8eRv-OlJn-uG5RjbyyiHd83SewQ/exec";
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchNoticesFromCloud();
+    });
+
+    function fetchNoticesFromCloud() {
+        fetch(`${GAS_WEB_APP_URL}?type=notices`)
+        .then(res => res.json())
+        .then(data => {
+            const loadingText = document.getElementById('notice-loading');
+            const listContainer = document.getElementById('live-notice-list');
+            loadingText.classList.add('hidden');
+            
+            if(!data || data.length === 0) {
+                listContainer.innerHTML = `<li class="notice-item" style="color:#888; justify-content:center;">🙏 目前暫無重要公告事項。</li>`;
+                return;
+            }
+            
+            // 排序：最新公告在最上面
+            const sorted = data.sort((a,b) => new Date(b.date) - new Date(a.date));
+            let html = '';
+            sorted.forEach(notice => {
+                html += `
+                    <li class="notice-item">
+                        <span class="notice-date">${notice.date}</span>
+                        <div class="notice-content">
+                            ${notice.important ? '<span class="notice-tag-important">重要</span>' : ''}
+                            ${notice.content}
+                        </div>
+                    </li>
+                `;
+            });
+            listContainer.innerHTML = html;
+        })
+        .catch(err => {
+            document.getElementById('notice-loading').innerText = "❌ 無法載入最新公告。";
+        });
+    }
+</script>
+</body>
+</html>

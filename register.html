@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>線上活動報名系統</title>
+<link class="apple-touch-icon" href="icon.png"> <link class="icon" type="image/png" href="icon.png"> <meta name="apple-mobile-web-app-title" content="精舍活動報名系統">
+<meta name="apple-mobile-web-app-capable" content="yes"> <style> :root { --primary-color: #4a90e2; --secondary-color: #f5f6fa; --border-color: #dcdde1; --danger-color: #e74c3c; --menu-bg: #6c4f76; } body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #ebdcdb; color: #333; }
+
+/* 🚀 頂部導覽選單樣式 */
+.nav-menu { background-color: var(--menu-bg); position: sticky; top: 0; z-index: 2000; box-shadow: 0 2px 5px rgba(0,0,0,0.1); } .nav-container { max-width: 700px; margin: 0 auto; display: flex; justify-content: space-around; padding: 0; list-style: none; } .nav-item { flex: 1; text-align: center; } .nav-link { display: block; padding: 15px 10px; color: #f5eae8; text-decoration: none; font-size: 16px; font-weight: bold; transition: all 0.3s ease; cursor: pointer; } .nav-link:hover { background-color: #533b5c; color: white; } .nav-link.active { background-color: #fdfaf9; color: #7e4167; border-bottom: 3px solid #7e4167; padding-bottom: 12px; }
+
+.container { max-width: 700px; margin: 0 auto; padding: 20px; box-sizing: border-box; } header { text-align: center; margin-bottom: 25px; } .card { background: #f5eae8; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; border: 1px solid var(--border-color); position: relative; }
+h1 { color: #7e4167; display: block; font-size: 2em; font-weight: 600; margin-block-start: 0.67em; margin-block-end: 0.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold; }
+h2 { margin-top: 0; color: #7e4167; border-bottom: 2px solid var(--primary-color); padding-bottom: 8px; }
+h3 { color: #34495e; margin-top: 20px; border-bottom: 1px dashed var(--border-color); padding-bottom: 5px; } .form-group { margin-bottom: 15px; } label { display: block; margin-bottom: 5px; font-weight: bold;} .option-item { display: flex; align-items: center; margin-bottom: 8px; cursor: pointer; font-weight: normal; width: 100%; } .option-item:last-child { margin-bottom: 0; } .option-group-wrapper { background: #fff; padding: 10px; border: 1px solid #d9c5c4; background-color: #fcf6f5; border-radius: 4px; } .option-item input { width: auto; margin-right: 8px; } input, select, textarea { color: #29072e; width: 100%; padding: 12px; border: 1px solid #d9c5c4; background-color: #fcf6f5; border-radius: 4px; box-sizing: border-box; font-size: 16px; } textarea { resize: vertical; font-family: inherit; } button { background-color: #6c4f76; color: white; border: none; padding: 10px 20px; font-size: 20px; border-radius: 4px; cursor: pointer; width: 100%; } button:hover { background-color: #533b5c; } .btn-secondary { background-color: #7f8c8d; } .btn-danger { background-color: var(--danger-color); } .result-box { background-color: #d4edda; color: #155724; padding: 15px; border-radius: 4px; margin-top: 15px; border: 1px solid #c3e6cb; } .hidden { display: none !important; } .event-desc-preview { background-color: #ebdcdb; padding: 12px; padding: 15px; border-radius: 8px; border: 1.5px solid #baa0bf61; margin-bottom: 16px; font-size: 16px; white-space: pre-line; } ::placeholder { color: #aab2bd; font-size: 14px; } .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; } .modal-box { background: white; padding: 25px; border-radius: 8px; width: 90%; max-width: 450px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); } .cancel-link { display: block; text-align: center; margin-top: 20px; color: #7e4167; text-decoration: none; font-size: 18px; font-weight: bold; cursor: pointer; } .cancel-link:hover { text-decoration: underline; } .loading-text { text-align: center; color: #666; font-style: italic; padding: 10px; } .event { color: #333333; font-size: 18px; }
+
+/* 自訂下拉選單的外觀樣式 */
+.custom-select-trigger { display: flex; justify-content: space-between; align-items: center; background-color: #fcf6f5; border: 1px solid #d9c5c4; padding: 15px; border-radius: 4px; font-size: 16px; color: #29072e; cursor: pointer; box-sizing: border-box; } .custom-select-trigger::after { content: "↕"; font-size: 14px; color: #7e4167; } .custom-option-list { list-style: none; padding: 0; margin: 15px 0 0 0; max-height: 250px; overflow-y: auto; } .custom-option-item { padding: 12px 15px; border: 1px solid #e0d0cf; border-radius: 4px; margin-bottom: 8px; cursor: pointer; background-color: #fdfaf9; font-size: 15px; transition: all 0.2s ease; display: flex; justify-content: space-between; align-items: center; } .custom-option-item:hover, .custom-option-item.selected { background-color: #6c4f76; color: white; border-color: #6c4f76; } .custom-option-item.selected::after { content: "✓"; font-weight: bold; } </style> </head> <body>
+
+<nav class="nav-menu">
+  <ul class="nav-container">
+    <li class="nav-item"><a href="index.html" class="nav-link">精舍首頁</a></li>
+    <li class="nav-item"><a href="counter.html" class="nav-link">誦經登記</a></li>
+    <li class="nav-item"><a href="register.html" class="nav-link active">活動報名</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+<header>
+<h1>活動報名系統</h1>
+</header>
+<div class="card">
+<div class="form-group">
+<label for="reg-event" class="event">請先選擇想報名的活動：</label>
+<div id="loading-status" class="loading-text">🔄 正在從雲端載入最新活動清單...</div>
+<select id="reg-event" class="hidden" onchange="loadDynamicFields(this.value)" required></select> <div id="custom-select-btn" class="custom-select-trigger hidden" onclick="toggleEventModal(true)">請選擇活動</div>
+</div>
+<div id="event-description-display" class="hidden"></div> <form id="registration-form" class="hidden" onsubmit="submitRegistration(event)">
+<div id="dynamic-fields-container"></div>
+<button type="submit" style="margin-top: 15px;">確認送出報名</button>
+</form>
+<div id="result-message" class="result-box hidden"></div> <a class="cancel-link hidden" id="cancel-trigger" onclick="toggleCancelModal(true)">我想取消已報名的活動 ＞＞</a>
+</div>
+</div>
+
+<div id="event-modal" class="modal-overlay" onclick="handleOverlayClick(event, 'event-modal')"> <div class="modal-box">
+<h3 style="margin-top:0; color:#7e4167; border-bottom: 2px solid #6c4f76; padding-bottom:8px;">請選擇報名活動</h3>
+<ul id="custom-event-options" class="custom-option-list"></ul> <div style="margin-top:15px;"> <button type="button" class="btn-secondary" onclick="toggleEventModal(false)" style="font-size:16px; padding:8px;">關閉</button>
+</div>
+</div>
+</div>
+
+<div id="cancel-modal" class="modal-overlay" onclick="handleOverlayClick(event, 'cancel-modal')"> <div class="modal-box">
+<h3 style="margin-top:0; border-bottom: 2px solid var(--danger-color); padding-bottom:8px;">❌ 取消活動報名</h3>
+<p style="font-size:14px; color:#666;">請輸入您報名時填寫的資訊。</p>
+<form onsubmit="submitCancelRegistration(event)">
+<div class="form-group">
+<label>選擇要取消的活動</label>
+<div id="custom-cancel-select-btn" class="custom-select-trigger" onclick="toggleCancelSelectModal(true)">請選擇活動</div>
+<select id="cancel-event-select" class="hidden" required></select> </div> <div class="form-group">
+<label>姓名</label>
+<input type="text" id="cancel-name" required placeholder="請輸入姓名">
+</div>
+<div class="form-group">
+<label>聯絡電話</label>
+<input type="tel" id="cancel-phone" required placeholder="請輸入電話">
+</div>
+<div style="display:flex; gap:10px; margin-top:20px;"> <button type="button" class="btn-secondary" onclick="toggleCancelModal(false)">返回</button>
+<button type="submit" class="btn-danger" id="cancel-submit-btn">確認取消報名</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="cancel-event-modal" class="modal-overlay" onclick="handleOverlayClick(event, 'cancel-event-modal')"> <div class="modal-box">
+<h3 style="margin-top:0; color:#e74c3c; border-bottom: 2px solid #e74c3c; padding-bottom:8px;">❌ 請選擇要取消的活動</h3>
+<ul id="custom-cancel-options" class="custom-option-list"></ul> <div style="margin-top:15px;"> <button type="button" class="btn-secondary" onclick="toggleCancelSelectModal(false)" style="font-size:16px; padding:8px;">關閉</button>
+</div>
+</div>
+</div>
+
+<script>
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbytO45qztR5g-CR8KPmxZ3M7sF9vm2VshdOLYpL0NnsHasioOwNCZqNJ0bzj6dUeWYm/exec";
+let events = [];
+let currentSelectedEventId = "";
+let currentCancelSelectedEventId = "";
+
+document.addEventListener('DOMContentLoaded', () => { fetchEventsFromCloud(); }); function fetchEventsFromCloud() {
+fetch(GAS_WEB_APP_URL)
+.then(res => res.json())
+.then(data => {
+events = Array.isArray(data) ? data : []; document.getElementById('loading-status').classList.add('hidden');
+renderEventSelect();
+})
+.catch(err => {
+document.getElementById('loading-status').innerText = "❌ 無法與雲端連線。";
+});
+}
+
+function renderEventSelect() {
+const select = document.getElementById('reg-event');
+const cancelSelect = document.getElementById('cancel-event-select');
+const form = document.getElementById('registration-form');
+const cancelTrigger = document.getElementById('cancel-trigger');
+const customSelectBtn = document.getElementById('custom-select-btn');
+
+select.innerHTML = ''; cancelSelect.innerHTML = ''; if (events.length === 0) { document.getElementById('loading-status').innerText = "目前沒有開放中的活動";
+document.getElementById('loading-status').classList.remove('hidden');
+return;
+}
+
+customSelectBtn.classList.remove('hidden');
+form.classList.remove('hidden');
+cancelTrigger.classList.remove('hidden');
+
+events.forEach(event => {
+const opt = document.createElement('option'); opt.value = event.id; opt.innerText = event.name; select.appendChild(opt); cancelSelect.appendChild(opt.cloneNode(true));
+});
+
+renderCustomOptions();
+selectEvent(events[0].id);
+selectCancelEvent(events[0].id);
+}
+
+function renderCustomOptions() {
+const optionList = document.getElementById('custom-event-options');
+const cancelOptionList = document.getElementById('custom-cancel-options');
+optionList.innerHTML = '';
+cancelOptionList.innerHTML = '';
+
+events.forEach(event => {
+const text = event.name;
+
+const li = document.createElement('li'); li.className = `custom-option-item ${event.id === currentSelectedEventId ? 'selected' : ''}`; li.innerText = text; li.onclick = () => { selectEvent(event.id); toggleEventModal(false); }; optionList.appendChild(li); 
+
+const liCancel = document.createElement('li'); liCancel.className = `custom-option-item ${event.id === currentCancelSelectedEventId ? 'selected' : ''}`; liCancel.innerText = text; liCancel.onclick = () => { selectCancelEvent(event.id); toggleCancelSelectModal(false); }; cancelOptionList.appendChild(liCancel);
+});
+}
+
+function selectEvent(eventId) {
+currentSelectedEventId = eventId;
+const select = document.getElementById('reg-event');
+if(select) select.value = eventId;
+const event = events.find(e => e.id === eventId); if (event) { const btn = document.getElementById('custom-select-btn');
+if(btn) btn.innerText = event.name;
+}
+renderCustomOptions();
+loadDynamicFields(eventId);
+}
+
+function selectCancelEvent(eventId) {
+currentCancelSelectedEventId = eventId;
+const cancelSelect = document.getElementById('cancel-event-select');
+if(cancelSelect) cancelSelect.value = eventId; const event = events.find(e => e.id === eventId); if (event) { const btn = document.getElementById('custom-cancel-select-btn');
+if(btn) btn.innerText = event.name;
+}
+renderCustomOptions();
+}
+
+function toggleEventModal(show) { document.getElementById('event-modal').style.display = show ? 'flex' : 'none'; } function toggleCancelSelectModal(show) { document.getElementById('cancel-event-modal').style.display = show ? 'flex' : 'none'; } function handleOverlayClick(e, modalId) { if (e.target.id === modalId) { e.target.style.display = 'none'; } }
+
+function loadDynamicFields(eventId) {
+const container = document.getElementById('dynamic-fields-container');
+const descBox = document.getElementById('event-description-display');
+container.innerHTML = '';
+const event = events.find(e => e.id === eventId); if (!event) return; if (event.description && event.description.trim() !== "") { descBox.innerHTML = `<strong>💡 活動說明：</strong><br>${event.description}`;
+descBox.className = "event-desc-preview"; } else { descBox.className = "hidden"; } let html = ` <div class="form-group">
+<label>姓名 <span style="color:red;">*</span></label>
+<input type="text" class="fixed-field" data-label="姓名" required placeholder="請填寫真實姓名">
+</div>
+<div class="form-group">
+<label>法名 <span style="color:#999; font-size:12px; font-weight:normal;">(選填)</span></label>
+<input type="text" class="fixed-field" data-label="法名" placeholder="若無則留空">
+</div>
+<div class="form-group">
+<label>聯絡電話 <span style="color:red;">*</span></label>
+<input type="tel" class="fixed-field" data-label="聯絡電話" required placeholder="請輸入手機或市話">
+</div>
+`;
+if (event.customFields && event.customFields.length > 0) { event.customFields.forEach((field, fIdx) => { const isRequired = field.required !== false; const starHtml = isRequired ? `<span style="color:red;">*</span>` : `<span style="color:#999; font-size:12px; font-weight:normal;">(選填)</span>`;
+const requiredAttr = isRequired ? 'required' : ''; html += `<div class="form-group custom-field-block" data-label="${field.label}" data-type="${field.type}" data-required="${isRequired}">`; html += `<label>${field.label} ${starHtml}</label>`; const opts = field.options ? field.options.split(',') : []; if (field.type === 'select') { html += `<select class="custom-input-element" ${requiredAttr}><option value="">-- 請選擇 --</option>`; opts.forEach(opt => { html += `<option value="${opt.trim()}">${opt.trim()}</option>`; }); html += `</select>`; } else if (field.type === 'textarea') { html += `<textarea class="custom-input-element" rows="3" ${requiredAttr} placeholder="請輸入${field.label}..."></textarea>`;
+} else if (field.type === 'radio') {
+html += `<div class="option-group-wrapper">`; opts.forEach(opt => { html += `<label class="option-item"><input type="radio" name="custom_radio_${fIdx}" value="${opt.trim()}" class="custom-input-element" ${requiredAttr}> ${opt.trim()}</label>`; }); html += `</div>`; } else if (field.type === 'checkbox') { html += `<div class="option-group-wrapper">`; opts.forEach(opt => { html += `<label class="option-item"><input type="checkbox" value="${opt.trim()}" class="custom-checkbox-item"> ${opt.trim()}</label>`; }); html += `</div>`; } else { html += `<input type="${field.type}" class="custom-input-element" ${requiredAttr} placeholder="請輸入${field.label}">`;
+}
+html += `</div>`;
+});
+}
+container.innerHTML = html;
+}
+function toggleCancelModal(show) { document.getElementById('cancel-modal').style.display = show ? 'flex' : 'none'; } function submitCancelRegistration(e) { e.preventDefault(); const eventId = document.getElementById('cancel-event-select').value;
+const name = document.getElementById('cancel-name').value.trim();
+const phone = document.getElementById('cancel-phone').value.trim();
+const event = events.find(e => e.id === eventId); if (!event || !confirm(`確定要取消參加「${event.name}」嗎？`)) return; const cancelBtn = document.getElementById('cancel-submit-btn');
+cancelBtn.disabled = true; cancelBtn.innerText = "取消處理中...";
+fetch(GAS_WEB_APP_URL, {
+method: 'POST',
+body: JSON.stringify({ action: "cancel", eventName: event.name, formData: { "姓名": name, "聯絡電話": phone } })
+})
+.then(res => res.json())
+.then(data => {
+if (data.result === "success") {
+alert("🟢 已成功取消報名！"); toggleCancelModal(false); } else { alert("❌ 取消失敗：" + data.message); }
+})
+.finally(() => { cancelBtn.disabled = false; cancelBtn.innerText = "確認取消報名"; }); } function submitRegistration(e) { e.preventDefault(); const eventId = document.getElementById('reg-event').value;
+const event = events.find(e => e.id === eventId); if (!event) return; const submitBtn = e.target.querySelector('button[type="submit"]');
+if(submitBtn) { submitBtn.disabled = true; submitBtn.innerText = "資料傳送中..."; } const responseData = { action: "register", eventId: event.id, eventName: event.name, formData: {} }; document.querySelectorAll('#dynamic-fields-container .fixed-field').forEach(input => { responseData.formData[input.getAttribute('data-label')] = input.value; }); let validationPassed = true; document.querySelectorAll('#dynamic-fields-container .custom-field-block').forEach(block => { const label = block.getAttribute('data-label'); const type = block.getAttribute('data-type'); const isRequired = block.getAttribute('data-required') === 'true'; if (type === 'radio') { const checkedRadio = block.querySelector('.custom-input-element:checked');
+responseData.formData[label] = checkedRadio ? checkedRadio.value : ''; } else if (type === 'checkbox') { const checkedBoxes = block.querySelectorAll('.custom-checkbox-item:checked');
+const values = Array.from(checkedBoxes).map(cb => cb.value); if(isRequired && values.length === 0) { alert(`請至少勾選一項「${label}」`); validationPassed = false; } responseData.formData[label] = values.join(', '); } else { const input = block.querySelector('.custom-input-element');
+responseData.formData[label] = input ? input.value : ''; } }); if (!validationPassed) { if(submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "確認送出報名"; } return; } fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify(responseData) }) .then(res => res.json()) .then(data => { if (data.result === "success") { const resultBox = document.getElementById('result-message');
+let resultHtml = `🎉 <strong>報名成功！資料已同步：</strong><br>• <strong>活動：</strong> ${event.name}<br>`; for (const [key, value] of Object.entries(responseData.formData)) { if (key === "法名" && !value) continue; resultHtml += `• <strong>${key}：</strong> ${value || '(無)'}<br>`;
+}
+resultBox.innerHTML = resultHtml; resultBox.classList.remove('hidden');
+selectEvent(eventId);
+} else { alert("雲端寫入失敗：" + data.message); }
+})
+.finally(() => { if(submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "確認送出報名"; } }); } </script> </body> </html>
